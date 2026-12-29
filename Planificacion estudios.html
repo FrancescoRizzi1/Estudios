@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan de Estudios · Biotecnología & Lab. de Alimentos</title>
+  <!-- Chart.js for stacked bar progress visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #0f0f12;
+      --surface-2: #16161b;
+      --border: #26262e;
+      --border-soft: rgba(255, 255, 255, 0.06);
+      --text: #fafafa;
+      --muted: #9a9aa6;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(34, 197, 94, 0.35);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(59, 130, 246, 0.35);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(34, 197, 94, 0.07), transparent 38%),
+        radial-gradient(circle at 88% 0%, rgba(59, 130, 246, 0.04), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 72px;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #2c2c35; border-radius: 999px; }
+
+    /* TOPBAR */
+    .topbar {
+      background: rgba(7, 7, 9, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(34, 197, 94, 0.05));
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.82rem; color: var(--green);
+      flex-shrink: 0;
+    }
+    .topbar h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .topbar .sub { font-size: 0.75rem; color: var(--muted); }
+
+    /* CAREER SWITCHER */
+    .career-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .career-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .career-btn:hover { color: var(--text); }
+    .career-btn.active {
+      background: var(--green-soft);
+      color: #4ade80;
+      border-color: var(--green-border);
+    }
+
+    /* BANNER KPIs */
+    .kpi-wrapper {
+      background: rgba(15, 15, 18, 0.65);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 20px 24px 16px;
+    }
+    .kpi-banner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: linear-gradient(180deg, var(--surface-2) 0%, #121216 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .kpi-card.featured {
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.08) 0%, #121216 100%);
+    }
+    .kpi-card .label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; }
+    .kpi-card .value { font-size: 1.5rem; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-card .meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .global-progress {
+      max-width: 1200px; margin: 14px auto 0; height: 6px;
+      background: var(--surface-2); border-radius: 999px; overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+    .global-progress-fill {
+      height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80);
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+
+    .text-green { color: var(--green); }
+    .text-amber { color: var(--amber); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    /* TABS */
+    .tabs-bar { background: var(--surface); border-bottom: 1px solid var(--border-soft); }
+    .tabs { max-width: 1200px; margin: 0 auto; display: flex; gap: 4px; padding: 10px 20px 0; overflow-x: auto; }
+    .tab-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 12px 18px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
+      font-family: inherit; transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--text); border-bottom-color: var(--green); }
+
+    /* CONTAINER */
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px; margin-bottom: 20px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .card-header h3 { font-size: 1.02rem; font-weight: 700; }
+
+    /* BADGES & BUTTONS */
+    .badge {
+      display: inline-flex; align-items: center; font-size: 0.68rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-soft); color: #4ade80; border: 1px solid var(--green-border); }
+    .badge-amber { background: var(--amber-soft); color: #fbbf24; border: 1px solid var(--amber-border); }
+    .badge-blue { background: var(--blue-soft); color: #60a5fa; border: 1px solid var(--blue-border); }
+    .badge-neutral { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .btn {
+      padding: 8px 14px; border-radius: 9px; font-size: 0.81rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-green:hover { filter: brightness(1.08); }
+    .btn-outline { background: rgba(255,255,255,0.02); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    /* FILTERS */
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+    .filters input, .filters select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 9px; font-size: 0.84rem; outline: none; font-family: inherit;
+    }
+    .filters input { flex: 1; min-width: 200px; }
+    .filters input:focus, .filters select:focus { border-color: var(--green); }
+
+    /* YEAR CARDS */
+    .year-card {
+      background: #0d0d10; border: 1px solid #222229;
+      border-radius: 12px; padding: 18px 22px 8px; margin-bottom: 20px;
+    }
+    .year-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .year-card-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .year-card-title h3 { font-size: 1.05rem; font-weight: 800; color: #fafafa; }
+    .table-wrap { overflow-x: auto; }
+    .year-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .year-table thead th {
+      color: #8b8b96; font-size: 0.69rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 10px 10px 12px; border-bottom: 1px solid #23232b; text-align: left;
+    }
+    .year-table tbody td { padding: 11px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+    .year-table tbody tr:last-child td { border-bottom: none; }
+    .year-table tbody tr:hover { background: rgba(255, 255, 255, 0.018); }
+    .cuat-pill {
+      display: inline-flex; justify-content: center; min-width: 34px; padding: 3px 8px;
+      border-radius: 6px; font-size: 0.72rem; font-weight: 600; color: #c4c4cf;
+      background: #17171d; border: 1px solid #2a2a34;
+    }
+    .subj-title { font-weight: 700; color: #f4f4f6; }
+    .subj-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* STATUS SELECT */
+    .status-select {
+      appearance: none; -webkit-appearance: none;
+      font-family: inherit; font-size: 0.79rem; font-weight: 600;
+      padding: 5px 26px 5px 10px; border-radius: 8px; cursor: pointer; outline: none;
+      background-repeat: no-repeat; background-position: right 8px center; background-size: 12px;
+    }
+    .status-select.approved {
+      color: #4ade80; background-color: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.4);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+    .status-select.pending {
+      color: #fbbf24; background-color: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+    .status-select option { background: #141418; color: #fafafa; }
+
+    .grade-input {
+      width: 64px; padding: 5px 8px; border-radius: 8px; border: 1px solid #2a2a34;
+      background: #15151a; color: #fafafa; font-size: 0.83rem; font-weight: 600; text-align: center; outline: none;
+    }
+    .grade-input:focus { border-color: var(--green); }
+
+    /* INFO CALLOUT */
+    .info-callout {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid var(--blue-border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.83rem;
+      color: #d4d4d8;
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+
+    /* ROADMAP */
+    .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .year-col {
+      background: #0d0d10; border: 1px solid #222229; border-top: 3px solid var(--green);
+      border-radius: 12px; padding: 18px;
+    }
+    .year-col h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .term-box { background: #15151b; border: 1px solid #25252e; border-radius: 10px; padding: 13px; margin-bottom: 12px; }
+    .term-box:last-child { margin-bottom: 0; }
+    .term-box h4 { font-size: 0.76rem; color: var(--green); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; font-weight: 700; }
+    .roadmap-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.82rem; }
+    .roadmap-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* CV PREVIEW (PRINTABLE A4) */
+    .cv-sheet {
+      background: #fff; color: #18181b; max-width: 820px; margin: 0 auto 24px;
+      padding: 38px 44px; border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); font-size: 0.86rem;
+    }
+    .cv-header { border-bottom: 2px solid #09090b; padding-bottom: 12px; margin-bottom: 16px; }
+    .cv-header h2 { font-size: 1.8rem; font-weight: 800; color: #09090b; letter-spacing: -0.02em; }
+    .cv-role { font-size: 0.92rem; font-weight: 600; color: #15803d; margin-top: 2px; }
+    .cv-contact { font-size: 0.8rem; color: #52525b; margin-top: 5px; }
+    .cv-section { margin-bottom: 14px; }
+    .cv-section h3 {
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #09090b; border-bottom: 1px solid #d4d4d8; padding-bottom: 3px; margin-bottom: 7px; font-weight: 800;
+    }
+    .cv-item-title { font-weight: 700; color: #09090b; }
+    .cv-item-sub { font-size: 0.79rem; color: #52525b; margin-bottom: 4px; }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 16px; }
+      .kpi-wrapper { padding: 16px; }
+      .container { padding: 0 14px; }
+      .cv-sheet { padding: 24px 20px; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .topbar, .kpi-wrapper, .tabs-bar, .no-print { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .tab-panel { display: none !important; }
+      #tab-cv { display: block !important; }
+      .cv-sheet { box-shadow: none; padding: 0; margin: 0; max-width: 100%; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark">BT</div>
+      <div>
+        <h1 id="headerTitle">Plan de Estudios · Ing. en Biotecnología</h1>
+        <div class="sub" id="headerSub">UNRN · Sede Alto Valle - Valle Medio (Villa Regina)</div>
+      </div>
+    </div>
+
+    <div class="career-switch" role="group" aria-label="Selector de carrera">
+      <button class="career-btn active" data-career="bio">Ing. en Biotecnología</button>
+      <button class="career-btn" data-career="tula">Tec. Lab. de Alimentos (TULA)</button>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="exportBackup()">Exportar respaldo</button>
+      <button class="btn btn-green" onclick="window.print()">Imprimir / CV PDF</button>
+    </div>
+  </header>
+
+  <!-- KPI Banner -->
+  <section class="kpi-wrapper">
+    <div class="kpi-banner">
+      <div class="kpi-card featured">
+        <div class="label">Avance de Carrera</div>
+        <div class="value text-green" id="kpiPercent">0%</div>
+        <div class="meta" id="kpiCount">0 / 0 materias</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Promedio General</div>
+        <div class="value" id="kpiAvg">—</div>
+        <div class="meta">Sobre aprobadas / equivalencias</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label" id="kpi3Label">Faltan para PPS</div>
+        <div class="value text-amber" id="kpi3Val">—</div>
+        <div class="meta" id="kpi3Meta">Requisito: 34 aprobadas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label" id="kpi4Label">Faltan para Tesis</div>
+        <div class="value" id="kpi4Val">—</div>
+        <div class="meta" id="kpi4Meta">Requisito: 42 aprobadas</div>
+      </div>
+    </div>
+    <div class="global-progress">
+      <div class="global-progress-fill" id="globalProgressBar" style="width: 0%;"></div>
+    </div>
+  </section>
+
+  <!-- Tabs Bar -->
+  <div class="tabs-bar">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="plan">1. Plan de Estudios</button>
+      <button class="tab-btn" data-tab="roadmap">2. Hoja de Ruta</button>
+      <button class="tab-btn" data-tab="cv">3. CV Profesional (ATS)</button>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- TAB 1: PLAN DE ESTUDIOS -->
+    <section id="tab-plan" class="tab-panel active">
+      <div id="tulaCallout" class="info-callout" style="display:none;">
+        <strong>Plan oficial Res. CSDEyVE N° 0033/2026 (16 materias · 152 créditos SACAU):</strong> Ya tenés <strong>10 equivalencias directas</strong> aprobadas desde Biotecnología más la <strong>Optativa</strong> cubierta (Economía / Inglés). Te quedan solo <strong>5 materias</strong> (y podés consultar en sede si te reconocen <em>Taller de Introducción a la Ingeniería</em> por ILEA).
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Progreso por Año</h3>
+            <p class="muted">Cada cambio de estado o nota se guarda automáticamente en el navegador.</p>
+          </div>
+        </div>
+        <div style="height:220px;"><canvas id="progressChart"></canvas></div>
+      </div>
+
+      <div class="card" style="padding:14px 18px;">
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="Buscar materia o código..." />
+          <select id="filterYear"></select>
+          <select id="filterStatus">
+            <option value="all">Todos los estados</option>
+            <option value="Aprobada">Aprobada / Equivalencia</option>
+            <option value="Pendiente">Pendiente</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="yearsContainer"></div>
+    </section>
+
+    <!-- TAB 2: HOJA DE RUTA -->
+    <section id="tab-roadmap" class="tab-panel">
+      <div class="card">
+        <h3 id="roadmapTitle">Hoja de Ruta</h3>
+        <p class="muted" id="roadmapSub">Distribución por cuatrimestre respetando correlatividades oficiales.</p>
+      </div>
+      <div id="roadmapGrid" class="roadmap-grid"></div>
+    </section>
+
+    <!-- TAB 3: CV PROFESIONAL (ATS) -->
+    <section id="tab-cv" class="tab-panel">
+      <article class="cv-sheet">
+        <div class="cv-header">
+          <h2>FRANCESCO RIZZI</h2>
+          <div class="cv-role">Estudiante Avanzado de Ingeniería en Biotecnología & Tecnicatura Univ. en Laboratorios de Alimentos (UNRN)</div>
+          <div class="cv-contact">Neuquén Capital / Villa Regina, Río Negro, Argentina</div>
+        </div>
+        <div class="cv-section">
+          <h3>Formación Académica</h3>
+          <div class="cv-item-title">Ingeniería en Biotecnología — Universidad Nacional de Río Negro (UNRN)</div>
+          <div class="cv-item-sub" id="cvBioMeta"></div>
+          <div class="cv-item-title" style="margin-top:8px;">Tecnicatura Universitaria en Laboratorios de Alimentos — UNRN (Res. CSDEyVE 0033/2026)</div>
+          <div class="cv-item-sub" id="cvTulaMeta"></div>
+        </div>
+        <div class="cv-section" style="margin-bottom:0;">
+          <h3>Resumen de Aprobaciones (Carrera activa)</h3>
+          <p id="cvApprovedList" style="font-size:0.83rem;color:#3f3f46;line-height:1.55;"></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "bio_tula_plan_v1";
+    let activeCareer = "bio";
+    let chartInstance = null;
+
+    const DEFAULT_STATE = {
+      bio: [
+        // 1° Año
+        { year: "1° Año", cuat: "1C", planned: "—", name: "ILEA", status: "Aprobada", grade: 8 },
+        { year: "1° Año", cuat: "1C", planned: "—", name: "Matemática I", status: "Aprobada", grade: 8 },
+        { year: "1° Año", cuat: "1C", planned: "—", name: "Química I", status: "Aprobada", grade: 7 },
+        { year: "1° Año", cuat: "1C", planned: "—", name: "Biología General", status: "Aprobada", grade: 7 },
+        { year: "1° Año", cuat: "2C", planned: "—", name: "Química II", status: "Aprobada", grade: 7 },
+        { year: "1° Año", cuat: "2C", planned: "—", name: "Economía", status: "Aprobada", grade: 6 },
+        { year: "1° Año", cuat: "2C", planned: "—", name: "Microbiología General", status: "Aprobada", grade: 4 },
+        { year: "1° Año", cuat: "2C", planned: "—", name: "Matemática II", status: "Aprobada", grade: 9 },
+        // 2° Año
+        { year: "2° Año", cuat: "1C", planned: "—", name: "Física I", status: "Aprobada", grade: 7 },
+        { year: "2° Año", cuat: "1C", planned: "—", name: "Matemática III", status: "Aprobada", grade: 10 },
+        { year: "2° Año", cuat: "1C", planned: "—", name: "Química III", status: "Aprobada", grade: 10 },
+        { year: "2° Año", cuat: "1C", planned: "—", name: "Bioquímica I", status: "Aprobada", grade: 8 },
+        { year: "2° Año", cuat: "2C", planned: "—", name: "Física II", status: "Aprobada", grade: 8 },
+        { year: "2° Año", cuat: "2C", planned: "—", name: "Matemática IV", status: "Aprobada", grade: 7 },
+        { year: "2° Año", cuat: "2C", planned: "—", name: "Bioquímica II", status: "Aprobada", grade: 9 },
+        { year: "2° Año", cuat: "2C", planned: "—", name: "Administración de Empresas", status: "Aprobada", grade: 8 },
+        // 3° Año
+        { year: "3° Año", cuat: "1C", planned: "—", name: "Probabilidad y Estadística", status: "Aprobada", grade: 10 },
+        { year: "3° Año", cuat: "1C", planned: "1C 2027", name: "Termodinámica", status: "Pendiente", grade: "" },
+        { year: "3° Año", cuat: "1C", planned: "—", name: "Química Analítica Instrumental", status: "Aprobada", grade: 8 },
+        { year: "3° Año", cuat: "1C", planned: "—", name: "Introducción a la Biología Celular y Molecular", status: "Aprobada", grade: 6 },
+        { year: "3° Año", cuat: "2C", planned: "2C 2027", name: "Fenómenos de Transporte", status: "Pendiente", grade: "" },
+        { year: "3° Año", cuat: "2C", planned: "2C 2027", name: "Fisicoquímica", status: "Pendiente", grade: "" },
+        { year: "3° Año", cuat: "2C", planned: "—", name: "Fisiología y Genética de Microorganismos", status: "Aprobada", grade: 9 },
+        // 4° Año
+        { year: "4° Año", cuat: "1C", planned: "1C 2028", name: "Operaciones Unitarias", status: "Pendiente", grade: "" },
+        { year: "4° Año", cuat: "1C", planned: "1C 2028", name: "Bioprocesos I", status: "Pendiente", grade: "" },
+        { year: "4° Año", cuat: "1C", planned: "1C 2027", name: "Ingeniería Genética", status: "Pendiente", grade: "" },
+        { year: "4° Año", cuat: "2C", planned: "2C 2028", name: "Gestión de Calidad", status: "Pendiente", grade: "" },
+        { year: "4° Año", cuat: "2C", planned: "2C 2028", name: "Bioprocesos II", status: "Pendiente", grade: "" },
+        { year: "4° Año", cuat: "2C", planned: "—", name: "Control Estadístico de Procesos", status: "Aprobada", grade: 8 },
+        { year: "4° Año", cuat: "2C", planned: "2C 2028", name: "Separaciones Biotecnológicas", status: "Pendiente", grade: "" },
+        // 5° Año
+        { year: "5° Año", cuat: "1C", planned: "1C 2029", name: "Control Automático Aplicado", status: "Pendiente", grade: "" },
+        { year: "5° Año", cuat: "1C", planned: "1C 2029", name: "Ingeniería Ambiental", status: "Pendiente", grade: "" },
+        { year: "5° Año", cuat: "1C", planned: "1C 2029", name: "Ética y Legislación", status: "Pendiente", grade: "" },
+        { year: "5° Año", cuat: "1C", planned: "1C 2028", name: "Biotecnología Vegetal", status: "Pendiente", grade: "" },
+        { year: "5° Año", cuat: "2C", planned: "2C 2029", name: "Higiene y Seguridad Industrial", status: "Pendiente", grade: "" },
+        { year: "5° Año", cuat: "2C", planned: "2C 2027", name: "Formulación y Evaluación de Proyectos", status: "Pendiente", grade: "" },
+        { year: "5° Año", cuat: "2C", planned: "2C 2029", name: "Biodepuraciones y Biorremediaciones", status: "Pendiente", grade: "" },
+        { year: "5° Año", cuat: "2C", planned: "—", name: "Sistemas de Representación", status: "Aprobada", grade: 9 },
+        // Extracurriculares
+        { year: "Extracurriculares", cuat: "1C", planned: "—", name: "TICS", status: "Aprobada", grade: 9 },
+        { year: "Extracurriculares", cuat: "2C", planned: "—", name: "Inglés", status: "Aprobada", grade: 7 },
+        // Hitos
+        { year: "Hitos", cuat: "1C", planned: "1C 2028", name: "Programa de Trabajo Social (Inicio)", status: "Pendiente", grade: "" },
+        { year: "Hitos", cuat: "1C", planned: "1C 2029", name: "Prácticas Profesionales Supervisadas (34 aprob.)", status: "Pendiente", grade: "" },
+        { year: "Hitos", cuat: "2C", planned: "2C 2029", name: "Proyecto Final / Tesis (42 aprob.)", status: "Pendiente", grade: "" }
+      ],
+      tula: [
+        // 1° Año
+        { code: "VR000", year: "1° Año", cuat: "1C", planned: "1C 2027", credits: 6.40, name: "Taller de Introducción a la Ingeniería", note: "Consultar equivalencia con ILEA en sede", status: "Pendiente", grade: "" },
+        { code: "VR343", year: "1° Año", cuat: "1C", planned: "—", credits: 11.20, name: "Matemáticas I", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 8 },
+        { code: "VR345", year: "1° Año", cuat: "1C", planned: "—", credits: 8.00, name: "Química I", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 7 },
+        { code: "VR023", year: "1° Año", cuat: "1C", planned: "1C 2027", credits: 7.68, name: "Biología y Microbiología General", note: "Sin equiv. automática (cursar)", status: "Pendiente", grade: "" },
+        { code: "VR349", year: "1° Año", cuat: "2C", planned: "—", credits: 8.00, name: "Química II", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 7 },
+        { code: "VR034", year: "1° Año", cuat: "2C", planned: "2C 2027", credits: 7.68, name: "Control de Calidad, Seguridad, Higiene y Medioambiente", note: "Correlativas: Química I + Bio y Micro Gral.", status: "Pendiente", grade: "" },
+        { code: "VR347", year: "1° Año", cuat: "2C", planned: "—", credits: 11.20, name: "Matemáticas II", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 9 },
+        // 2° Año
+        { code: "VR353", year: "2° Año", cuat: "1C", planned: "—", credits: 8.00, name: "Química III", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 10 },
+        { code: "VR400", year: "2° Año", cuat: "1C", planned: "—", credits: 13.44, name: "Bioquímica I", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 8 },
+        { code: "VR344", year: "2° Año", cuat: "1C", planned: "—", credits: 10.24, name: "Física I", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 7 },
+        { code: "VR401", year: "2° Año", cuat: "2C", planned: "—", credits: 13.44, name: "Bioquímica II", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 9 },
+        { code: "VR003", year: "2° Año", cuat: "2C", planned: "2C 2027", credits: 9.60, name: "Química de los Alimentos", note: "Correlativa: Química III (ya aprobada)", status: "Pendiente", grade: "" },
+        { code: "Nuevo", year: "2° Año", cuat: "2C", planned: "—", credits: 6.40, name: "Optativa (Economía / Inglés)", note: "Ya aprobada en Biotec. (pedir reconocimiento)", status: "Aprobada", grade: 7 },
+        // 3° Año
+        { code: "VR402", year: "3° Año", cuat: "1C", planned: "—", credits: 14.40, name: "Química Analítica Instrumental", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 8 },
+        { code: "VR354", year: "3° Año", cuat: "1C", planned: "—", credits: 5.12, name: "Probabilidad y Estadística", note: "Equivalencia directa (Biotec.)", status: "Aprobada", grade: 10 },
+        { code: "VR019", year: "3° Año", cuat: "1C", planned: "1C 2028", credits: 11.20, name: "Análisis de Alimentos y Bromatología", note: "Correlativa: Química de los Alimentos", status: "Pendiente", grade: "" }
+      ]
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        return s ? JSON.parse(s) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+    const saveState = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("No se pudo guardar en localStorage:", err);
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".career-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".career-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeCareer = btn.dataset.career;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+          if (btn.dataset.tab === "plan") renderChart();
+        });
+      });
+
+      ["searchInput", "filterYear", "filterStatus"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderGroupedYears);
+      });
+
+      renderAll();
+    });
+
+    function getYearOrder() {
+      return activeCareer === "bio"
+        ? ["1° Año", "2° Año", "3° Año", "4° Año", "5° Año", "Extracurriculares", "Hitos"]
+        : ["1° Año", "2° Año", "3° Año"];
+    }
+
+    function renderAll() {
+      const isTula = activeCareer === "tula";
+      document.getElementById("brandMark").textContent = isTula ? "LA" : "BT";
+      document.getElementById("headerTitle").textContent = isTula
+        ? "Plan de Estudios · Tec. en Laboratorios de Alimentos"
+        : "Plan de Estudios · Ing. en Biotecnología";
+      document.getElementById("headerSub").textContent = isTula
+        ? "UNRN · Res. CSDEyVE N° 0033/2026 (152 créditos SACAU)"
+        : "UNRN · Sede Alto Valle - Valle Medio (Villa Regina)";
+      document.getElementById("tulaCallout").style.display = isTula ? "block" : "none";
+
+      const fy = document.getElementById("filterYear");
+      const prevYear = fy.value;
+      fy.innerHTML = `<option value="all">Todos los años</option>` + getYearOrder().map(y => `<option value="${y}">${y}</option>`).join("");
+      if (getYearOrder().includes(prevYear)) fy.value = prevYear;
+
+      renderKPIs();
+      renderChart();
+      renderGroupedYears();
+      renderRoadmap();
+      renderCV();
+    }
+
+    function renderKPIs() {
+      const list = state[activeCareer];
+      const total = list.length;
+      const approved = list.filter(s => s.status === "Aprobada");
+      const pct = total ? Math.round((approved.length / total) * 100) : 0;
+      const grades = approved.map(s => Number(s.grade)).filter(g => !isNaN(g) && g > 0);
+      const avg = grades.length ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(2) : "—";
+
+      document.getElementById("kpiPercent").textContent = `${pct}%`;
+      document.getElementById("kpiCount").textContent = `${approved.length} / ${total} aprobadas`;
+      document.getElementById("kpiAvg").textContent = avg;
+      document.getElementById("globalProgressBar").style.width = `${pct}%`;
+
+      if (activeCareer === "bio") {
+        document.getElementById("kpi3Label").textContent = "Faltan para PPS";
+        document.getElementById("kpi3Val").textContent = Math.max(0, 34 - approved.length);
+        document.getElementById("kpi3Meta").textContent = "Requisito: 34 aprobadas";
+        document.getElementById("kpi4Label").textContent = "Faltan para Tesis";
+        document.getElementById("kpi4Val").textContent = Math.max(0, 42 - approved.length);
+        document.getElementById("kpi4Meta").textContent = "Requisito: 42 aprobadas";
+      } else {
+        const credsDone = approved.reduce((s, x) => s + (x.credits || 0), 0);
+        document.getElementById("kpi3Label").textContent = "Materias Restantes";
+        document.getElementById("kpi3Val").textContent = total - approved.length;
+        document.getElementById("kpi3Meta").textContent = "Para completar las 16";
+        document.getElementById("kpi4Label").textContent = "Créditos SACAU";
+        document.getElementById("kpi4Val").textContent = `${credsDone.toFixed(1)} / 152`;
+        document.getElementById("kpi4Meta").textContent = "Estimado egreso: 1C 2028";
+      }
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById("progressChart");
+      if (!canvas) return;
+      const years = getYearOrder();
+      const list = state[activeCareer];
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels: years,
+          datasets: [
+            { label: "Aprobadas", data: years.map(y => list.filter(s => s.year === y && s.status === "Aprobada").length), backgroundColor: "#22c55e", borderRadius: 6 },
+            { label: "Pendientes", data: years.map(y => list.filter(s => s.year === y && s.status !== "Aprobada").length), backgroundColor: "#27272f", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, ticks: { color: "#9a9aa6" }, grid: { display: false } },
+            y: { stacked: true, ticks: { color: "#9a9aa6", stepSize: 2 }, grid: { color: "rgba(255,255,255,0.06)" } }
+          },
+          plugins: { legend: { labels: { color: "#e4e4e7", usePointStyle: true, boxWidth: 8 } } }
+        }
+      });
+    }
+
+    function renderGroupedYears() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const fy = document.getElementById("filterYear").value;
+      const fs = document.getElementById("filterStatus").value;
+      const list = state[activeCareer];
+
+      document.getElementById("yearsContainer").innerHTML = getYearOrder()
+        .filter(y => fy === "all" || y === fy)
+        .map(year => {
+          const allInYear = list.filter(s => s.year === year);
+          const approvedInYear = allInYear.filter(s => s.status === "Aprobada");
+          const filtered = list.map((s, idx) => ({ ...s, idx }))
+            .filter(s => s.year === year && (!q || s.name.toLowerCase().includes(q) || (s.code || "").toLowerCase().includes(q)) && (fs === "all" || s.status === fs));
+          if (!filtered.length) return "";
+          return `
+            <div class="year-card">
+              <div class="year-card-head">
+                <div class="year-card-title">
+                  <h3>${year}</h3>
+                  <span class="badge ${approvedInYear.length === allInYear.length ? "badge-green" : "badge-amber"}">
+                    ${approvedInYear.length}/${allInYear.length} APROBADAS
+                  </span>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="year-table">
+                  <thead>
+                    <tr>
+                      <th style="width:70px;">Cuat.</th>
+                      <th>Materia / Detalle</th>
+                      <th style="width:120px;">Planificado</th>
+                      <th style="width:145px;">Estado</th>
+                      <th style="width:90px;text-align:center;">Nota</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filtered.map(s => `
+                      <tr>
+                        <td><span class="cuat-pill">${s.cuat}</span></td>
+                        <td>
+                          <span class="subj-title">${s.code ? `[${s.code}] ` : ""}${s.name}</span>
+                          ${s.note ? `<span class="subj-sub">${s.note}${s.credits ? ` · ${s.credits} créd.` : ""}</span>` : ""}
+                        </td>
+                        <td class="muted">${s.status === "Aprobada" ? "—" : s.planned}</td>
+                        <td>
+                          <select class="status-select ${s.status === "Aprobada" ? "approved" : "pending"}" onchange="updateSubject(${s.idx}, 'status', this.value)">
+                            <option value="Aprobada" ${s.status === "Aprobada" ? "selected" : ""}>Aprobada</option>
+                            <option value="Pendiente" ${s.status !== "Aprobada" ? "selected" : ""}>Pendiente</option>
+                          </select>
+                        </td>
+                        <td style="text-align:center;">
+                          <input class="grade-input" type="number" min="1" max="10" value="${s.grade ?? ""}" onchange="updateSubject(${s.idx}, 'grade', this.value)" />
+                        </td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>`;
+        }).join("") || `<div class="card"><p class="muted">Sin resultados para ese filtro.</p></div>`;
+    }
+
+    window.updateSubject = (idx, field, val) => {
+      state[activeCareer][idx][field] = field === "grade" ? (val === "" ? "" : Number(val)) : val;
+      saveState();
+      renderAll();
+    };
+
+    function renderRoadmap() {
+      const list = state[activeCareer];
+      const years = activeCareer === "bio"
+        ? [{ title: "2027", terms: ["1C 2027", "2C 2027"] }, { title: "2028", terms: ["1C 2028", "2C 2028"] }, { title: "2029", terms: ["1C 2029", "2C 2029"] }]
+        : [{ title: "2027 (Cursado)", terms: ["1C 2027", "2C 2027"] }, { title: "2028 (Cierre TULA)", terms: ["1C 2028"] }];
+
+      document.getElementById("roadmapGrid").innerHTML = years.map(y => `
+        <div class="year-col">
+          <h3>${y.title}</h3>
+          ${y.terms.map(t => {
+            const items = list.filter(s => s.planned === t);
+            return `
+              <div class="term-box">
+                <h4>${t} (${items.length})</h4>
+                ${items.length ? items.map(s => `
+                  <div class="roadmap-item">
+                    <span>${s.code ? `<strong>${s.code}</strong> · ` : ""}${s.name}</span>
+                    <span class="badge ${s.status === "Aprobada" ? "badge-green" : "badge-amber"}">${s.status}</span>
+                  </div>
+                `).join("") : `<div class="muted">Sin materias</div>`}
+              </div>`;
+          }).join("")}
+        </div>
+      `).join("");
+    }
+
+    function renderCV() {
+      const bioApp = state.bio.filter(s => s.status === "Aprobada");
+      const tulaApp = state.tula.filter(s => s.status === "Aprobada");
+      document.getElementById("cvBioMeta").textContent = `Avance: ${Math.round(bioApp.length / state.bio.length * 100)}% (${bioApp.length}/${state.bio.length})`;
+      document.getElementById("cvTulaMeta").textContent = `Avance: ${Math.round(tulaApp.length / state.tula.length * 100)}% (${tulaApp.length}/${state.tula.length} · 10 equiv. directas + Optativa)`;
+      document.getElementById("cvApprovedList").innerHTML = state[activeCareer].filter(s => s.status === "Aprobada").map(s => s.name).join(", ") + ".";
+    }
+
+    function exportBackup() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "respaldo_carreras_unrn.json";
+      a.click();
+    }
+  </script>
+</body>
+</html>
